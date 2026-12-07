@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-glass="clear">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Liquid Glass AI Kit — 液态玻璃组件套件</title>
+    <meta
+      name="description"
+      content="AI-ready 液态玻璃组件套件：16 个 iOS 风格玻璃控件，纯 HTML / CSS / JS，附 AGENTS.md、AI-USAGE.md 与 starter.html，无构建依赖。"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta id="themeColor" name="theme-color" content="#f2f1ed" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23171716'/%3E%3Cpath d='M12 4.2c2.9 3.6 5.2 6.4 5.2 9.4a5.2 5.2 0 1 1-10.4 0c0-3 2.3-5.8 5.2-9.4Z' fill='%23f2f1ed'/%3E%3Ccircle cx='17.5' cy='6.5' r='1.4' fill='%238d6135'/%3E%3C/svg%3E"
+    />
+
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/glass.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/editorial.css" />
+
+    <script>
+      /* Apply saved preferences before first paint to avoid a flash. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        function get(k) {
+          try {
+            return localStorage.getItem("lg:" + k);
+          } catch (e) {
+            return null;
+          }
+        }
+        var reduceQuery = window.matchMedia
+          ? window.matchMedia("(prefers-reduced-motion: reduce)")
+          : null;
+        var savedMotion = get("motion");
+        var motionOn = savedMotion ? savedMotion === "on" : !(reduceQuery && reduceQuery.matches);
+        var theme = get("theme") || "light";
+        var glass = get("glass") || "clear";
+        var blur = parseFloat(get("blur") || "18");
+        var chroma = parseFloat(get("chroma") || "20");
+        if (!isFinite(blur) || blur < 6 || blur > 40) blur = 18;
+        if (!isFinite(chroma) || chroma < 0 || chroma > 100) chroma = 20;
+
+        d.dataset.theme = theme;
+        d.dataset.glass = glass;
+        d.style.setProperty("--glass-blur", blur + "px");
+        d.style.setProperty("--chroma", (chroma / 100).toFixed(2));
+
+        var meta = document.getElementById("themeColor");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f2f1ed" : "#171716");
+        if (!motionOn) d.classList.add("reduced-motion");
+
+        var ua = navigator.userAgent || "";
+        if (/Chrome\/|Edg\//.test(ua) && !/OPR\//.test(ua) && !/Firefox\//.test(ua)) {
+          d.classList.add("is-chromium");
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <!-- Fixed aurora wallpaper: the material the glass refracts -->
+    <div class="wallpaper" aria-hidden="true">
+      <div class="wallpaper__blobs">
+        <span class="blob blob--1"></span>
+        <span class="blob blob--2"></span>
+        <span class="blob blob--3"></span>
+        <span class="blob blob--4"></span>
+        <span class="blob blob--5"></span>
+        <span class="blob blob--6"></span>
+      </div>
+      <div class="wallpaper__beam"></div>
+      <div class="wallpaper__vignette"></div>
+      <div class="wallpaper__grain"></div>
+    </div>
+
+    <!-- SVG displacement map: Chromium bends the actual backdrop through this -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+      <defs>
+        <filter
+          id="lg-refract"
+          x="-20%"
+          y="-20%"
+          width="140%"
+          height="140%"
+          color-interpolation-filters="sRGB"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.0065 0.0105"
+            numOctaves="1"
+            seed="11"
+            result="noise"
+          />
+          <feGaussianBlur in="noise" stdDeviation="1.1" result="softNoise" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="softNoise"
+            scale="18"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+    <div class="lens" id="lens" aria-hidden="true"></div>
+
+    <!-- ==================================================================
+         Header
+         ================================================================== -->
+    <header class="site-header" id="siteHeader">
+      <div class="nav-glass glass glass--glow glass--refract" id="siteNav">
+        <a class="brand" href="#top" aria-label="Liquid Glass 首页">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2.6c3.5 4.4 6.3 7.8 6.3 11.7a6.3 6.3 0 1 1-12.6 0C5.7 10.4 8.5 7 12 2.6Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span class="brand__name">Liquid <span>Glass</span></span>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+          <a href="#controls" data-nav="#controls">控件</a>
+          <a href="#input" data-nav="#input">输入</a>
+          <a href="#actions" data-nav="#actions">操作</a>
+          <a href="#navigation" data-nav="#navigation">导航</a>
+          <a href="#surfaces" data-nav="#surfaces">界面</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button
+            class="icon-btn theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="切换明暗主题"
+            aria-pressed="false"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.1" />
+              <path d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z" />
+            </svg>
+          </button>
+
+          <a class="nav-cta" href="#get-started">
+            Get started
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
+
+          <button
+            class="icon-btn menu-btn"
+            id="menuBtn"
+            type="button"
+            aria-label="打开菜单"
+            aria-expanded="false"
+            aria-controls="menuSheet"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 8h16M4 16h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================================================================
+           Hero
+           ================================================================ -->
+      <section class="hero" id="top">
+        <div class="hero__copy reveal">
+          <p class="eyebrow">
+            <i class="eyebrow__dot" aria-hidden="true"></i>
+            iOS 26 / 27 · Liquid Glass Study
+          </p>
+
+          <h1>
+            <span>Liquid</span>
+            <span class="h1-glass">Glass<span class="h1-dot">.</span></span>
+          </h1>
+
+          <p class="hero__lede">
+            把 iOS 26 的 <strong>Liquid Glass</strong> 语言带回 Web：会真实折射背景的玻璃、
+            跟随手指与光标的弹簧动效，以及同时为触屏和指针设计的交互。仓库里的每一个控件，
+            都被重新浇筑成一块玻璃。
+          </p>
+
+          <div class="hero__stats" aria-label="项目数据">
+            <div class="hero__stat"><b>16</b><span>Components</span></div>
+            <div class="hero__stat"><b>5</b><span>Sections</span></div>
+            <div class="hero__stat"><b>0</b><span>Dependencies</span></div>
+          </div>
+
+          <p class="hero-scroll" aria-hidden="true">
+            <span>Scroll to explore</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v16M6 14l6 6 6-6" />
+            </svg>
+          </p>
+        </div>
+
+        <div class="hero__stage glass glass--refract glass--glow reveal" id="heroStage">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="stage-pool" aria-hidden="true"></div>
+          <div class="stage-aurora" aria-hidden="true"></div>
+          <span class="stage-ghost" aria-hidden="true">26</span>
+          <div class="stage-orb" aria-hidden="true"></div>
+
+          <div class="stage-topline">
+            <span class="stage-badge"><i aria-hidden="true"></i>Live glass</span>
+          </div>
+
+          <div class="hero__demo">
+            <button
+              class="plus-btn glass glass--glow"
+              id="plusBtn"
+              type="button"
+              aria-label="新建玻璃组件"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+
+            <button class="start-pill gbtn glass glass--glow" id="startBtn" type="button">
+              <span>Get started</span>
+              <span class="start-pill__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h13M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="stage-caption">
+            <span>Hover · Press · Drag</span>
+            <span>01 — 02</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="index-layout">
+        <!-- Component index -->
+        <nav class="toc reveal" aria-label="组件索引">
+        <span class="toc__label">Index</span>
+        <a href="#controls"><b>01</b> 控件</a>
+        <a href="#input"><b>02</b> 输入</a>
+        <a href="#actions"><b>03</b> 操作</a>
+        <a href="#navigation"><b>04</b> 导航</a>
+        <a href="#surfaces"><b>05</b> 界面</a>
+        <a href="#get-started"><b>→</b> Get started</a>
+        </nav>
+
+        <div class="index-content">
+
+      <!-- ================================================================
+           01 — Controls
+           ================================================================ -->
+      <section class="section" id="controls">
+        <header class="section__head reveal">
+          <span class="section__num">01 / Controls</span>
+          <div>
+            <h2>能被触摸的玻璃。</h2>
+            <p>
+              分段控件、开关、滑杆与旋钮。按下的瞬间就有反馈，松开之后由弹簧接手；
+              每一处数值都是真的，连页面本身的玻璃模糊与背景色度都能被它们改变。
+            </p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <!-- Segmented control -->
+          <article class="demo span-7 reveal" id="segmentedDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Segmented control</h3>
+                <p>三档玻璃浓度。点击或横向拖动，玻璃滑块会跟着弹簧落位。</p>
+              </div>
+              <span class="demo__tag">Material</span>
+            </div>
+            <div class="demo__stage">
+              <div class="segmented" id="segmented" data-index="0" role="radiogroup" aria-label="玻璃材质">
+                <span class="segmented__thumb" aria-hidden="true"></span>
+                <button class="segmented__btn" type="button" role="radio" aria-checked="true" data-glass-mode="clear">Clear</button>
+                <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-glass-mode="tinted">Tinted</button>
+                <button class="segmented__btn" type="button" role="radio" aria-checked="false" data-glass-mode="frosted">Frosted</button>
+              </div>
+              <p class="demo__value" id="segValue">CLEAR · 清透</p>
+              <span class="demo__hint">Drag across · ← →</span>
+            </div>
+          </article>
+
+          <!-- Switches -->
+          <article class="demo span-5 reveal" id="togglesDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Switches</h3>
+                <p>三个真实生效的开关：指针透镜、触感反馈、减少动效。</p>
+              </div>
+              <span class="demo__tag">Live</span>
+            </div>
+            <div class="demo__stage">
+              <div class="switch-list">
+                <div class="switch-row">
+                  <div class="switch-row__text">
+                    <b>Pointer lens</b>
+                    <span>玻璃水滴跟随鼠标，仅精确指针可用</span>
+                  </div>
+                  <button class="switch" id="lensSwitch" type="button" role="switch" aria-checked="true" aria-label="指针透镜">
+                    <span class="switch__thumb" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="switch-row">
+                  <div class="switch-row__text">
+                    <b>Haptics</b>
+                    <span>在支持 Vibration API 的设备上轻震</span>
+                  </div>
+                  <button class="switch" id="hapticsSwitch" type="button" role="switch" aria-checked="true" aria-label="触感反馈">
+                    <span class="switch__thumb" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="switch-row">
+                  <div class="switch-row__text">
+                    <b>Motion</b>
+                    <span>关闭后只保留必要的状态变化</span>
+                  </div>
+                  <button class="switch" id="motionSwitch" type="button" role="switch" aria-checked="true" aria-label="动效">
+                    <span class="switch__thumb" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+              <span class="demo__hint">State saved locally</span>
+            </div>
+          </article>
+
+          <!-- Slider -->
+          <article class="demo span-7 reveal" id="blurDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Slider</h3>
+                <p>拉动它，整页所有玻璃的模糊半径会实时改变，松开即生效。</p>
+              </div>
+              <span class="demo__tag">Global</span>
+            </div>
+            <div class="demo__stage">
+              <div class="slider" id="blurSlider">
+                <div class="slider__head">
+                  <span>Glass blur</span>
+                  <span class="slider__value" id="blurValue">20 px</span>
+                </div>
+                <div
+                  class="slider__track"
+                  id="blurTrack"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="玻璃模糊半径"
+                  aria-valuemin="6"
+                  aria-valuemax="40"
+                  aria-valuenow="20"
+                  aria-valuetext="20 像素"
+                >
+                  <div class="slider__rail" aria-hidden="true"></div>
+                  <div class="slider__fill" aria-hidden="true"></div>
+                  <div class="slider__thumb" aria-hidden="true"></div>
+                  <div class="slider__bubble" id="blurBubble" aria-hidden="true">20 px</div>
+                </div>
+              </div>
+              <span class="demo__hint">Drag · wheel · ← →</span>
+            </div>
+          </article>
+
+          <!-- Knob -->
+          <article class="demo span-5 reveal" id="knobDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Dial</h3>
+                <p>上下拖动或滚轮，改变背景折射的色度。双击回到 20%。</p>
+              </div>
+              <span class="demo__tag">Gesture</span>
+            </div>
+            <div class="demo__stage">
+              <div class="knob-wrap">
+                <div
+                  class="knob"
+                  id="auroraKnob"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="背景色度"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="20"
+                  aria-valuetext="色度 20%"
+                >
+                  <div class="knob__ticks" id="knobTicks" aria-hidden="true"></div>
+                  <div class="knob__arc" id="knobArc" aria-hidden="true"></div>
+                  <div class="knob__dial" aria-hidden="true">
+                    <span class="knob__pointer"></span>
+                    <span class="knob__hub"></span>
+                  </div>
+                </div>
+                <div class="knob__readout">
+                  <b id="knobValue">20</b>
+                  <span>Chroma</span>
+                </div>
+              </div>
+              <span class="demo__hint">Drag · wheel · dblclick</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           02 — Input
+           ================================================================ -->
+      <section class="section" id="input">
+        <header class="section__head reveal">
+          <span class="section__num">02 / Input</span>
+          <div>
+            <h2>光穿过输入框。</h2>
+            <p>
+              搜索栏会在聚焦时浮起并展开建议；Gemini 风格的输入框把附件、工具、
+              模型选择与发送收进同一块玻璃里。输入框在手机上也不会触发页面缩放。
+            </p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <!-- Search -->
+          <article class="demo span-5 reveal" id="searchDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Search</h3>
+                <p>输入关键词，↑ ↓ 选择，Enter 跳到对应组件。</p>
+              </div>
+              <span class="demo__tag">Keyboard</span>
+            </div>
+            <div class="demo__stage demo__stage--search">
+              <div class="search" id="search">
+                <div class="search__field glass glass--glow">
+                  <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" />
+                    <path d="m16 16 4.5 4.5" />
+                  </svg>
+                  <input
+                    class="search__input"
+                    id="searchInput"
+                    type="search"
+                    placeholder="搜索组件… 试试 knob"
+                    autocomplete="off"
+                    enterkeyhint="search"
+                    aria-label="搜索组件"
+                    role="combobox"
+                    aria-expanded="false"
+                    aria-controls="searchResults"
+                    aria-autocomplete="list"
+                  />
+                  <button class="search__clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <path d="m7 7 10 10M17 7 7 17" />
+                    </svg>
+                  </button>
+                  <button class="search__submit" id="searchSubmit" type="button" aria-label="搜索">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h13M13 6l6 6-6 6" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="search__results glass" id="searchResults" role="listbox" aria-label="搜索结果" hidden></div>
+              </div>
+
+              <div class="search-popular" aria-label="热门搜索">
+                <span class="search-popular__label">Popular</span>
+                <button class="search-popular__item" type="button" data-jump="#blurDemo">
+                  <span class="search-popular__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+                  </span>
+                  <span class="search-popular__text"><b>Glass blur</b><small>Controls · slider</small></span>
+                  <span class="search-popular__arrow">↗</span>
+                </button>
+                <button class="search-popular__item" type="button" data-jump="#sheetDemo">
+                  <span class="search-popular__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 14h8"/></svg>
+                  </span>
+                  <span class="search-popular__text"><b>Bottom sheet</b><small>Surfaces · dialog</small></span>
+                  <span class="search-popular__arrow">↗</span>
+                </button>
+                <button class="search-popular__item" type="button" data-jump="#playerDemo">
+                  <span class="search-popular__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+                  </span>
+                  <span class="search-popular__text"><b>Player card</b><small>Surfaces · media</small></span>
+                  <span class="search-popular__arrow">↗</span>
+                </button>
+              </div>
+              <p class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> select <kbd>↵</kbd> jump <kbd>esc</kbd> close</p>
+
+              <span class="demo__hint">Focus to open</span>
+            </div>
+          </article>
+
+          <!-- Composer -->
+          <article class="demo span-7 reveal" id="composerDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Prompt composer</h3>
+                <p>Gemini 风格输入框：自动增高、工具与模型菜单、语音、真实的对话气泡。</p>
+              </div>
+              <span class="demo__tag">Gemini UI</span>
+            </div>
+            <div class="demo__stage demo__stage--composer">
+              <div class="composer glass glass--glow glass--refract" id="composer">
+                <textarea
+                  id="composerInput"
+                  rows="1"
+                  placeholder="Ask anything about Liquid Glass…"
+                  enterkeyhint="send"
+                  aria-label="输入消息"
+                ></textarea>
+
+                <div class="composer__bar">
+                  <button class="icon-btn" id="attachBtn" type="button" aria-label="添加附件">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 11.5 12.7 18.8a5 5 0 0 1-7.1-7.1l7.7-7.7a3.4 3.4 0 0 1 4.8 4.8l-7.7 7.7a1.8 1.8 0 0 1-2.5-2.5l6.9-6.9" />
+                    </svg>
+                  </button>
+                  <input type="file" id="fileInput" class="sr-only" tabindex="-1" aria-hidden="true" />
+
+                  <div class="select" id="toolsSelect">
+                    <button
+                      class="composer__chip composer__chip--tools"
+                      id="toolsBtn"
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+                        <circle cx="15" cy="7" r="2" />
+                        <circle cx="9" cy="17" r="2" />
+                      </svg>
+                      <span>Tools</span>
+                      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                    <div class="select-menu glass" role="menu" aria-label="工具">
+                      <button class="select-menu__item is-selected" type="button" role="menuitem" data-tool="Create image">
+                        <span>Create image</span><small>生成一张玻璃质感图像</small>
+                      </button>
+                      <button class="select-menu__item" type="button" role="menuitem" data-tool="Deep research">
+                        <span>Deep research</span><small>检索并整理一份报告</small>
+                      </button>
+                      <button class="select-menu__item" type="button" role="menuitem" data-tool="Create music">
+                        <span>Create music</span><small>用文字生成一段氛围音乐</small>
+                      </button>
+                      <button class="select-menu__item" type="button" role="menuitem" data-tool="Canvas">
+                        <span>Canvas</span><small>打开一块协作画布</small>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="select" id="modelSelect">
+                    <button
+                      class="composer__chip"
+                      id="modelBtn"
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3.2 13.8 9l5.8 1.8-5.8 1.8L12 20.8l-1.8-8.2L4.4 10.8 10.2 9 12 3.2Z" />
+                      </svg>
+                      <span id="modelLabel">Fast</span>
+                      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                    <div class="select-menu glass" role="menu" aria-label="模型">
+                      <button class="select-menu__item is-selected" type="button" role="menuitem" data-model="Fast">
+                        <span>Fast</span><small>Answers quickly</small>
+                      </button>
+                      <button class="select-menu__item" type="button" role="menuitem" data-model="Thinking">
+                        <span>Thinking</span><small>Solves complex problems</small>
+                      </button>
+                      <button class="select-menu__item" type="button" role="menuitem" data-model="Pro">
+                        <span>Pro</span><small>Advanced math and code</small>
+                      </button>
+                    </div>
+                  </div>
+
+                  <button class="icon-btn" id="micBtn" type="button" aria-label="语音输入" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" />
+                    </svg>
+                  </button>
+
+                  <span class="composer__hint">↵ send · ⇧↵ newline</span>
+
+                  <button class="composer__send" id="sendBtn" type="button" aria-label="发送" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 19V5M6 11l6-6 6 6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="thread" id="thread" aria-live="polite">
+                <div class="bubble bubble--hint">
+                  我是 Glass 助手。试着发送一句话，或点上面的 Tools / Fast，看看玻璃菜单。
+                </div>
+              </div>
+
+              <div class="composer-suggestions" aria-label="快捷提示">
+                <button class="suggestion" type="button" data-prompt="生成一张液态玻璃质感的海报">Create image</button>
+                <button class="suggestion" type="button" data-prompt="研究一下 iOS 26 液态玻璃的设计原则">Deep research</button>
+                <button class="suggestion" type="button" data-prompt="用文字生成一段玻璃质感的氛围音乐">Create music</button>
+              </div>
+
+              <span class="demo__hint">Type · send · attach</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           03 — Actions
+           ================================================================ -->
+      <section class="section" id="actions">
+        <header class="section__head reveal">
+          <span class="section__num">03 / Actions</span>
+          <div>
+            <h2>按下去，玻璃会回应。</h2>
+            <p>
+              升级按钮、启动按钮与通知。悬停时的高光会扫过，按下时会有轻微压缩，
+              完成动作后由一块玻璃 Toast 告诉你结果。
+            </p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <!-- Go Pro -->
+          <article class="demo span-4 reveal" id="goProDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Go Pro</h3>
+                <p>黑色玻璃与一圈会旋转的折射边。</p>
+              </div>
+              <span class="demo__tag">Button</span>
+            </div>
+            <div class="demo__stage demo__stage--amber demo__stage--wide">
+              <button class="pro-btn" id="proBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3h12l3 6-9 12L3 9l3-6Z" />
+                  <path d="M3 9h18M9 3l-1 6 4 12 4-12-1-6" />
+                </svg>
+                <span id="proLabel">Go Pro</span>
+              </button>
+              <span class="demo__hint">Sheen on hover</span>
+            </div>
+          </article>
+
+          <!-- Launch -->
+          <article class="demo span-4 reveal" id="launchDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Launch</h3>
+                <p>启动前的呼吸环，按下后进入倒计时。</p>
+              </div>
+              <span class="demo__tag">Launch start</span>
+            </div>
+            <div class="demo__stage demo__stage--wide">
+              <button class="launch-btn" id="launchBtn" type="button" aria-label="启动">
+                <span class="launch-btn__ring" aria-hidden="true"></span>
+                <span class="launch-btn__orbit" aria-hidden="true"></span>
+                <span class="launch-btn__kicker">SYSTEM 26</span>
+                <span class="launch-btn__word" aria-hidden="true">
+                  <span style="--i: 1">L</span><span style="--i: 2">A</span><span style="--i: 3">U</span><span style="--i: 4">N</span><span style="--i: 5">C</span><span style="--i: 6">H</span>
+                </span>
+              </button>
+              <span class="demo__hint">Press · orbiting ring</span>
+            </div>
+          </article>
+
+          <!-- Toast -->
+          <article class="demo span-4 reveal" id="toastDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Toasts</h3>
+                <p>从右侧滑入的玻璃通知，带倒计时与关闭按钮。</p>
+              </div>
+              <span class="demo__tag">Feedback</span>
+            </div>
+            <div class="demo__stage demo__stage--cyan demo__stage--wide">
+              <div class="toast-preview glass glass--glow" aria-hidden="true">
+                <span class="toast-preview__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 9a6 6 0 1 0-12 0c0 7-2 7-2 7h16s-2 0-2-7" />
+                    <path d="M10 20a2.2 2.2 0 0 0 4 0" />
+                  </svg>
+                </span>
+                <span class="toast-preview__text"><b>Glass notification</b><span>Tap Notify to see it slide in.</span></span>
+                <span class="toast-preview__time">now</span>
+              </div>
+              <div class="action-row">
+                <button class="gbtn glass glass--glow" id="toastBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 9a6 6 0 1 0-12 0c0 7-2 7-2 7h16s-2 0-2-7" />
+                    <path d="M10 20a2.2 2.2 0 0 0 4 0" />
+                  </svg>
+                  Notify
+                </button>
+                <button class="gbtn glass glass--glow" id="successToastBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                  Success
+                </button>
+              </div>
+              <span class="demo__hint">Auto dismiss · 4.4s</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           04 — Navigation
+           ================================================================ -->
+      <section class="section" id="navigation">
+        <header class="section__head reveal">
+          <span class="section__num">04 / Navigation</span>
+          <div>
+            <h2>导航，浮在内容之上。</h2>
+            <p>
+              桌面端的胶囊导航与移动端的浮动标签栏使用同一套玻璃。下拉菜单从触发点展开，
+              当前项带着一圈内高光，切换面板时内容会从下方轻轻浮起。
+            </p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <!-- Nav bar -->
+          <article class="demo span-12 reveal" id="navigationDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Navigation bar</h3>
+                <p>悬停、下拉、当前项高亮。点击 Pages 展开玻璃菜单。</p>
+              </div>
+              <span class="demo__tag">Desktop</span>
+            </div>
+            <div class="demo__stage demo__stage--nav">
+              <div class="navdemo glass glass--glow glass--refract" id="navdemo">
+                <a class="navdemo__logo" href="#navigationDemo" aria-label="NOVA 首页">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z" />
+                    <path d="m3.5 8 8.5 5 8.5-5M12 21V13" />
+                  </svg>
+                  <span>NOVA</span>
+                </a>
+
+                <div class="navdemo__links" role="group" aria-label="演示导航">
+                  <button class="navdemo__link is-active" type="button" data-navdemo>Home</button>
+                  <div class="navdemo__item" id="pagesItem">
+                    <button
+                      class="navdemo__link"
+                      id="pagesBtn"
+                      type="button"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-controls="pagesDrop"
+                    >
+                      Pages
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                    <div class="navdemo__drop glass" id="pagesDrop" role="menu" aria-label="Pages">
+                      <button type="button" role="menuitem">Overview <span>01</span></button>
+                      <button type="button" role="menuitem">Changelog <span>02</span></button>
+                      <button type="button" role="menuitem">Pricing <span>03</span></button>
+                      <button type="button" role="menuitem">Contact <span>04</span></button>
+                    </div>
+                  </div>
+                  <button class="navdemo__link" type="button" data-navdemo>Project</button>
+                  <button class="navdemo__link navdemo__link--hide" type="button" data-navdemo>Blog</button>
+                  <button class="navdemo__link navdemo__link--hide navdemo__link--extra" type="button" data-navdemo>Contact</button>
+                </div>
+
+                <span class="navdemo__avatar" aria-hidden="true"></span>
+              </div>
+              <span class="demo__hint">Click Pages</span>
+            </div>
+          </article>
+
+          <!-- Tab bar -->
+          <article class="demo span-12 reveal" id="tabbarDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Floating tab bar</h3>
+                <p>选中项展开标签，内容面板跟着弹簧切换。方向键也能操作。</p>
+              </div>
+              <span class="demo__tag">iOS</span>
+            </div>
+            <div class="demo__stage demo__stage--tabbar">
+              <div class="tabbar-wrap">
+                <div class="tabpanel glass glass--glow" id="tabPanel" role="tabpanel" aria-labelledby="tab-home">
+                  <span class="tabpanel__icon" id="tabPanelIcon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2v-9Z" />
+                    </svg>
+                  </span>
+                  <div class="tabpanel__text">
+                    <b id="tabPanelTitle">Home</b>
+                    <span id="tabPanelDesc">今天也有一整页玻璃等你触摸。</span>
+                  </div>
+                </div>
+
+                <div class="tabbar glass glass--glow" role="tablist" aria-label="标签栏">
+                  <button class="tabbar__item" id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="tabPanel" data-tab="home" tabindex="0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2v-9Z" />
+                    </svg>
+                    <span class="tabbar__label">Home</span>
+                  </button>
+                  <button class="tabbar__item" id="tab-search" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="search" tabindex="-1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="6.5" />
+                      <path d="m16 16 4.5 4.5" />
+                    </svg>
+                    <span class="tabbar__label">Search</span>
+                  </button>
+                  <button class="tabbar__item" id="tab-create" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="create" tabindex="-1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 8v8M8 12h8" />
+                    </svg>
+                    <span class="tabbar__label">Create</span>
+                  </button>
+                  <button class="tabbar__item" id="tab-alerts" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="alerts" tabindex="-1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 9a6 6 0 1 0-12 0c0 7-2 7-2 7h16s-2 0-2-7" />
+                      <path d="M10 20a2.2 2.2 0 0 0 4 0" />
+                    </svg>
+                    <span class="tabbar__label">Alerts</span>
+                  </button>
+                  <button class="tabbar__item" id="tab-profile" type="button" role="tab" aria-selected="false" aria-controls="tabPanel" data-tab="profile" tabindex="-1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+                    </svg>
+                    <span class="tabbar__label">Profile</span>
+                  </button>
+                </div>
+              </div>
+              <span class="demo__hint">Click · ← →</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           05 — Surfaces
+           ================================================================ -->
+      <section class="section" id="surfaces">
+        <header class="section__head reveal">
+          <span class="section__num">05 / Surfaces</span>
+          <div>
+            <h2>玻璃也有重量。</h2>
+            <p>
+              一块播放卡与一张底部抽屉，用来检验玻璃叠在内容之上的样子。
+              音量、进度、收藏都能操作；抽屉支持拖拽关闭、Esc 与点击背景。
+            </p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <!-- Player -->
+          <article class="demo span-5 reveal" id="playerDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Player card</h3>
+                <p>播放、切歌、拖动进度、收藏。播放时频谱会动。</p>
+              </div>
+              <span class="demo__tag">Media</span>
+            </div>
+            <div class="demo__stage demo__stage--pink demo__stage--player">
+              <div class="player glass glass--glow glass--refract" id="player">
+                <div class="player__top">
+                  <div class="player__art" id="playerArt" aria-hidden="true"></div>
+                  <div class="player__meta">
+                    <div class="player__title" id="playerTitle">Liquid Dreams</div>
+                    <div class="player__artist" id="playerArtist">AURORA · 2026</div>
+                    <div class="player__album" id="playerAlbum">GLASSWORKS / 01</div>
+                  </div>
+                  <div class="player__eq" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                  </div>
+                  <button class="player__heart" id="playerHeart" type="button" aria-pressed="false" aria-label="收藏">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20.8 8.6c0 5.2-8.8 10.4-8.8 10.4S3.2 13.8 3.2 8.6A4.8 4.8 0 0 1 12 5.9a4.8 4.8 0 0 1 8.8 2.7Z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="player__progress">
+                  <span class="player__time" id="playerElapsed">0:00</span>
+                  <input class="player__range" id="playerRange" type="range" min="0" max="100" value="0" step="0.1" aria-label="播放进度" />
+                  <span class="player__time" id="playerDuration">3:24</span>
+                </div>
+
+                <div class="player__controls">
+                  <button class="player__ctrl" id="prevBtn" type="button" aria-label="上一首">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M6 5h2v14H6V5Zm12.4 1.2v11.6L9.6 12l8.8-5.8Z" />
+                    </svg>
+                  </button>
+                  <button class="player__ctrl player__play" id="playBtn" type="button" aria-label="播放">
+                    <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.2v13.6L19 12 8 5.2Z" />
+                    </svg>
+                    <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M7 5h3.4v14H7V5Zm6.6 0H17v14h-3.4V5Z" />
+                    </svg>
+                  </button>
+                  <button class="player__ctrl" id="nextBtn" type="button" aria-label="下一首">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M16 5h2v14h-2V5ZM5.6 6.2 14.4 12l-8.8 5.8V6.2Z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <span class="demo__hint">Play · scrub · like</span>
+            </div>
+          </article>
+
+          <!-- Sheet -->
+          <article class="demo span-7 reveal" id="sheetDemo">
+            <div class="demo__head">
+              <div>
+                <h3>Bottom sheet</h3>
+                <p>从底部升起，带拖拽把手、橡皮筋与背景虚化。向下拖或按 Esc 关闭。</p>
+              </div>
+              <span class="demo__tag">Dialog</span>
+            </div>
+            <div class="demo__stage demo__stage--wide">
+              <button class="gbtn glass glass--glow" id="sheetOpenBtn" type="button" data-sheet-open="glassSheet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 19V5M6 11l6-6 6 6" />
+                </svg>
+                Open glass sheet
+              </button>
+              <p class="demo__value">DRAG DOWN TO DISMISS</p>
+              <div class="sheet-preview glass glass--glow" aria-hidden="true">
+                <span class="sheet-preview__grabber"></span>
+                <div class="sheet-preview__head"><b>Glass, with detents.</b><span>×</span></div>
+                <div class="sheet-preview__row"><span>Refraction</span><em>ON</em></div>
+                <div class="sheet-preview__row"><span>Spring physics</span><em>1.0</em></div>
+              </div>
+              <span class="demo__hint">Esc · backdrop click</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+        </div>
+      </div>
+
+      <!-- ================================================================
+           Closing
+           ================================================================ -->
+      <section class="closing" id="get-started">
+        <div class="cta-panel glass glass--refract glass--glow reveal">
+          <div>
+            <p class="mono" style="margin-bottom: 14px; color: var(--text-3)">READY WHEN YOU ARE</p>
+            <h2>让界面，像<span class="nowrap">玻璃</span>一样呼吸。</h2>
+            <p>
+              没有构建步骤，没有第三方依赖。打开 <code>index.html</code> 就能触摸全部组件；
+              在手机上，它会长成另一套更安静的布局。
+            </p>
+          </div>
+          <div class="cta-actions">
+            <button class="gbtn cta-primary" id="ctaStart" type="button">
+              Get started
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </button>
+            <a class="gbtn glass" href="#top">Back to top</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================================================================
+         Footer
+         ================================================================== -->
+    <footer class="site-footer">
+      <div class="footer-main">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2.6c3.5 4.4 6.3 7.8 6.3 11.7a6.3 6.3 0 1 1-12.6 0C5.7 10.4 8.5 7 12 2.6Z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+        <span>Liquid Glass · UI study for the web</span>
+      </div>
+      <div class="footer-links">
+        <span>HTML · CSS · JS</span>
+      </div>
+    </footer>
+
+    <!-- ==================================================================
+         Sheet: glass sheet
+         ================================================================== -->
+    <dialog class="sheet" id="glassSheet" aria-labelledby="sheetTitle">
+      <div class="sheet__panel glass glass--glow glass--refract">
+        <div class="sheet__grabber" id="sheetGrabber" aria-hidden="true"></div>
+        <div class="sheet__head">
+          <div>
+            <h2 id="sheetTitle">Glass, with detents.</h2>
+            <p>一张真正的底部抽屉：拖拽关闭、背景虚化、焦点留在抽屉内部。</p>
+          </div>
+          <button class="sheet__close" type="button" data-sheet-close aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sheet__row">
+          <span class="sheet__row-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z" />
+              <path d="m3.5 8 8.5 5 8.5-5M12 21V13" />
+            </svg>
+          </span>
+          <span class="sheet__row-text"><b>Refraction</b><span>背景通过 SVG 位移滤镜被真正弯折</span></span>
+          <span class="sheet__row-check">ON</span>
+        </div>
+        <div class="sheet__row">
+          <span class="sheet__row-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.6c3.5 4.4 6.3 7.8 6.3 11.7a6.3 6.3 0 1 1-12.6 0C5.7 10.4 8.5 7 12 2.6Z" />
+            </svg>
+          </span>
+          <span class="sheet__row-text"><b>Spring physics</b><span>阻尼 1.0 · 响应 0.35s，可中断</span></span>
+          <span class="sheet__row-check">1.0</span>
+        </div>
+        <div class="sheet__row">
+          <span class="sheet__row-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18M5 8v8M19 8v8" />
+            </svg>
+          </span>
+          <span class="sheet__row-text"><b>Haptics &amp; a11y</b><span>支持触感、键盘、减少动效与降低透明度</span></span>
+          <span class="sheet__row-check">READY</span>
+        </div>
+
+        <div class="sheet__actions">
+          <button class="gbtn cta-primary" type="button" data-sheet-close>Continue</button>
+          <button class="gbtn glass" type="button" data-sheet-close>Not now</button>
+        </div>
+        <p class="sheet__note">DRAG DOWN OR PRESS ESC</p>
+      </div>
+    </dialog>
+
+    <!-- ==================================================================
+         Sheet: mobile menu
+         ================================================================== -->
+    <dialog class="sheet" id="menuSheet" aria-labelledby="menuTitle">
+      <div class="sheet__panel glass glass--glow glass--refract">
+        <div class="sheet__grabber" aria-hidden="true"></div>
+        <div class="sheet__head">
+          <div>
+            <h2 id="menuTitle">Liquid Glass</h2>
+            <p>五个分区，十六个组件。挑一个开始触摸。</p>
+          </div>
+          <button class="sheet__close" type="button" data-sheet-close aria-label="关闭菜单">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <nav class="sheet__nav" aria-label="移动端菜单">
+          <a href="#controls" data-sheet-close><span>01 · 控件 <small>Controls</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+          <a href="#input" data-sheet-close><span>02 · 输入 <small>Input</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+          <a href="#actions" data-sheet-close><span>03 · 操作 <small>Actions</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+          <a href="#navigation" data-sheet-close><span>04 · 导航 <small>Navigation</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+          <a href="#surfaces" data-sheet-close><span>05 · 界面 <small>Surfaces</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+        </nav>
+        <div class="sheet__actions">
+          <a class="gbtn cta-primary" href="#get-started" data-sheet-close>Get started</a>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+    <script src="js/spring.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
